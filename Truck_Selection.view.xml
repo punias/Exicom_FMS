@@ -1,0 +1,55 @@
+
+<mvc:View
+ xmlns:mvc="sap.ui.core.mvc"
+ xmlns="sap.m"
+ xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"
+ xmlns:smartTable="sap.ui.comp.smarttable"
+ controllerName="com.fms.truckselection.controller.TruckSelection">
+ <Page title="Truck Selection">
+  <content>
+   <VBox class="sapUiSmallMargin">
+    <smartFilterBar:SmartFilterBar
+     id="truckSelectionFilterBar"
+     entitySet="FreightOrders"
+     persistencyKey="truckSelectionFilter"
+     enableBasicSearch="true">
+     <smartFilterBar:controlConfiguration>
+      <smartFilterBar:ControlConfiguration
+       key="route_id"
+       label="Route"
+       visibleInAdvancedArea="true"/>
+      <smartFilterBar:ControlConfiguration
+       key="truck_type"
+       label="Truck Type"
+       visibleInAdvancedArea="true"/>
+     </smartFilterBar:controlConfiguration>
+    </smartFilterBar:SmartFilterBar>
+    
+    <smartTable:SmartTable
+     id="truckSelectionTable"
+     entitySet="FreightOrders"
+     tableType="ResponsiveTable"
+     useExportToExcel="true"
+     enableAutoBinding="true"
+     header="Transporter Comparison"
+     initiallyVisibleFields="frt_order_no,bp_no,total_cost,rating,ranking_score">
+     <smartTable:customToolbar>
+      <OverflowToolbar>
+       <ToolbarSpacer/>
+       <Button
+        id="selectTransporterBtn"
+        text="Select Transporter"
+        type="Emphasized"
+        press="onSelectTransporter"/>
+       <Button
+        id="createOrderBtn"
+        text="Create Order"
+        type="Emphasized"
+        press="onCreateOrder"/>
+      </OverflowToolbar>
+     </smartTable:customToolbar>
+    </smartTable:SmartTable>
+   </VBox>
+  </content>
+ </Page>
+</mvc:View>

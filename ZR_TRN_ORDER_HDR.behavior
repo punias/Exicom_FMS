@@ -1,0 +1,44 @@
+projection;
+strict ( 2 );
+draft;
+
+define behavior for ZR_TRN_ORDER_HDR alias FreightOrder
+persistent table ztrn_order_hdr
+draft table ztrn_order_hdrd
+lock master
+authorization master ( instance )
+etag master last_changed_at
+{
+  // Field Control
+  field ( readonly ) frt_order_no;
+  field ( readonly ) created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) order_date, route_id, truck_type;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Actions
+  action calculateRate result [1] $self;
+  action selectTransporter result [1] $self;
+  action submitForApproval result [1] $self;
+  action createFIDocument result [1] $self;
+  action approveOrder result [1] $self;
+  action rejectOrder result [1] $self;
+  
+  // Determinations
+  determination setOrderNumber on save { create; }
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateRoute on save { create; update; }
+  validation validateAmount on save { create; update; }
+  
+  // Associations
+  association _OrderItems { create; }
+  association _OrderCosts { create; }
+}
+

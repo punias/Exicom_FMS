@@ -1,0 +1,19 @@
+@EndUserText.label: 'Approval History'
+@AbapCatalog.enhancementCategory: #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory: #TRANSPARENT
+@AbapCatalog.deliveryClass: #A
+@AbapCatalog.dataMaintenance: #RESTRICTED
+define table ztrn_approval_log {
+  key client            : abap.clnt not null;
+  key frt_order_no      : ztrn_frt_order_no not null;
+  key log_entry_no       : ztrn_log_entry_no not null;
+  approver              : abap.char(12) not null;
+  approval_status       : ztrn_approval_status;
+  comments              : ztrn_comments;
+  timestamp             : timestampl not null;
+  workflow_task_id      : sww_wiid;
+
+  @Semantics.systemDateTime.lastChangedAt: true
+  timestamp;
+}
+

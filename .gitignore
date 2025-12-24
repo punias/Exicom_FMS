@@ -1,0 +1,31 @@
+# IDE specific files
+.cursor/
+.vscode/
+.idea/
+
+# Office documents (large files - comment out if you want to track them)
+*.docx
+*.xlsx
+*.pptx
+
+# Auto-generated HTML files (if applicable)
+*.html
+
+# OS specific files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# SAP specific temporary files
+*.log
+*.trc
+*.tmp
+
+# Node modules (if any UI5 tooling dependencies)
+node_modules/
+
+# Build artifacts
+dist/
+build/

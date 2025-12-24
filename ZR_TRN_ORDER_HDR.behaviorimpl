@@ -1,0 +1,219 @@
+CLASS zbp_r_trn_order_hdr DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_trn_order_hdr.
+ENDCLASS.
+
+CLASS zbp_r_trn_order_hdr IMPLEMENTATION.
+
+  METHOD setordernumber.
+    " Determination to set order number on create
+    DATA: lv_order_no TYPE ztrn_frt_order_no.
+
+    LOOP AT entities INTO DATA(entity).
+      IF entity-frt_order_no IS INITIAL.
+        " Generate order number
+        CALL FUNCTION 'NUMBER_GET_NEXT'
+          EXPORTING
+            nr_range_nr = '01'
+            object      = 'ZTRN_ORDER'
+          IMPORTING
+            number      = lv_order_no
+          EXCEPTIONS
+            OTHERS      = 1.
+
+        IF sy-subrc = 0.
+          mapped-freightorder-frt_order_no = lv_order_no.
+        ENDIF.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD setcreatedby.
+    " Set created by and timestamp
+    LOOP AT entities INTO DATA(entity).
+      mapped-freightorder-created_by = sy-uname.
+      mapped-freightorder-created_at = cl_abap_context_info=>get_system_time( ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD setchangedby.
+    " Set changed by and timestamp
+    LOOP AT entities INTO DATA(entity).
+      mapped-freightorder-changed_by = sy-uname.
+      mapped-freightorder-changed_at = cl_abap_context_info=>get_system_time( ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validateroute.
+    " Validate route exists and is active
+    LOOP AT entities INTO DATA(entity).
+      SELECT SINGLE route_id
+        FROM ztrn_route_hdr
+        INTO @DATA(lv_route_id)
+       WHERE route_id = @entity-route_id
+         AND active = 'X'.
+
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %tky = entity-%tky ) TO failed-freightorder.
+        APPEND VALUE #( %tky = entity-%tky
+                        %msg = NEW zcm_trn_fms( severity = if_abap_behv_message=>severity-error
+                                                textid = zcm_trn_fms=>route_not_found ) ) TO reported-freightorder.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validateamount.
+    " Validate amount is positive
+    LOOP AT entities INTO DATA(entity).
+      IF entity-total_cost < 0.
+        APPEND VALUE #( %tky = entity-%tky ) TO failed-freightorder.
+        APPEND VALUE #( %tky = entity-%tky
+                        %msg = NEW zcm_trn_fms( severity = if_abap_behv_message=>severity-error
+                                                textid = zcm_trn_fms=>invalid_amount ) ) TO reported-freightorder.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD calculaterate.
+    " Action to calculate rate
+    DATA: lo_rate_engine TYPE REF TO zcl_trn_rate_engine,
+          lv_base_cost TYPE ztrn_amount,
+          lv_total_cost TYPE ztrn_amount,
+          lv_additional_cost TYPE ztrn_amount.
+
+    CREATE OBJECT lo_rate_engine.
+
+    LOOP AT keys INTO DATA(key).
+      lo_rate_engine->calculate_order_cost(
+        EXPORTING
+          iv_frt_order_no = key-frt_order_no
+        IMPORTING
+          ev_base_cost    = lv_base_cost
+          ev_total_cost   = lv_total_cost
+          ev_additional_cost = lv_additional_cost
+      ).
+
+      " Update result
+      APPEND VALUE #( %tky = key-%tky
+                      base_cost = lv_base_cost
+                      total_cost = lv_total_cost
+                      additional_cost = lv_additional_cost ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD selecttransporter.
+    " Action to select best transporter
+    DATA: lo_selection TYPE REF TO zcl_trn_selection,
+          lv_bp_no TYPE bu_partner,
+          lv_rate_id TYPE ztrn_rate_id,
+          lv_total_cost TYPE ztrn_amount.
+
+    CREATE OBJECT lo_selection.
+
+    LOOP AT keys INTO DATA(key).
+      READ ENTITIES OF zr_trn_order_hdr IN LOCAL MODE
+        ENTITY FreightOrder
+        FIELDS ( route_id truck_type )
+        WITH VALUE #( ( %tky = key-%tky ) )
+        RESULT DATA(lt_orders).
+
+      READ TABLE lt_orders INTO DATA(ls_order) INDEX 1.
+
+      IF sy-subrc = 0.
+        lo_selection->select_best_transporter(
+          EXPORTING
+            iv_route_id   = ls_order-route_id
+            iv_truck_type = ls_order-truck_type
+            iv_criteria   = 'C' " Cost based
+          IMPORTING
+            ev_bp_no      = lv_bp_no
+            ev_rate_id   = lv_rate_id
+            ev_total_cost = lv_total_cost
+        ).
+
+        " Update result
+        APPEND VALUE #( %tky = key-%tky
+                        bp_no = lv_bp_no
+                        rate_id = lv_rate_id
+                        total_cost = lv_total_cost ) TO result.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD submitforapproval.
+    " Action to submit for approval
+    DATA: lo_workflow TYPE REF TO zcl_trn_workflow,
+          lv_task_id TYPE sww_wiid.
+
+    CREATE OBJECT lo_workflow.
+
+    LOOP AT keys INTO DATA(key).
+      lv_task_id = lo_workflow->submit_for_approval(
+        iv_frt_order_no = key-frt_order_no
+      ).
+
+      " Update result
+      APPEND VALUE #( %tky = key-%tky
+                      approval_status = 'P' ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD createfidocument.
+    " Action to create FI document
+    DATA: lo_fi_posting TYPE REF TO zcl_trn_fi_posting,
+          ls_document TYPE zcl_trn_fi_posting=>ty_fi_document.
+
+    CREATE OBJECT lo_fi_posting.
+
+    LOOP AT keys INTO DATA(key).
+      lo_fi_posting->post_freight_accrual(
+        EXPORTING
+          iv_frt_order_no = key-frt_order_no
+        IMPORTING
+          es_document     = ls_document
+      ).
+
+      " Update result
+      APPEND VALUE #( %tky = key-%tky
+                      fi_doc_no = ls_document-doc_no
+                      fi_fisc_year = ls_document-fisc_year ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD approveorder.
+    " Action to approve order
+    DATA: lo_workflow TYPE REF TO zcl_trn_workflow.
+
+    CREATE OBJECT lo_workflow.
+
+    LOOP AT keys INTO DATA(key).
+      lo_workflow->approve_order(
+        iv_frt_order_no = key-frt_order_no
+      ).
+
+      " Update result
+      APPEND VALUE #( %tky = key-%tky
+                      approval_status = 'A'
+                      status = 'A' ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD rejectorder.
+    " Action to reject order
+    DATA: lo_workflow TYPE REF TO zcl_trn_workflow.
+
+    CREATE OBJECT lo_workflow.
+
+    LOOP AT keys INTO DATA(key).
+      lo_workflow->reject_order(
+        iv_frt_order_no = key-frt_order_no
+        iv_comments    = |Order rejected by { sy-uname }|
+      ).
+
+      " Update result
+      APPEND VALUE #( %tky = key-%tky
+                      approval_status = 'R'
+                      status = 'R' ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.
+

@@ -1,0 +1,7 @@
+ROUTE_ID,ROUTE_DESC,SOURCE_LOC,SOURCE_LOC_DESC,DEST_LOC,DEST_LOC_DESC,ACTIVE
+R001,Mumbai to Delhi,MUMBAI,Mumbai - Maharashtra,DELHI,Delhi - NCR,X
+R002,Mumbai to Bangalore,MUMBAI,Mumbai - Maharashtra,BANGALORE,Bangalore - Karnataka,X
+R003,Delhi to Chennai,DELHI,Delhi - NCR,CHENNAI,Chennai - Tamil Nadu,X
+R004,Bangalore to Hyderabad,BANGALORE,Bangalore - Karnataka,HYDERABAD,Hyderabad - Telangana,X
+R005,Delhi to Kolkata,DELHI,Delhi - NCR,KOLKATA,Kolkata - West Bengal,X
+

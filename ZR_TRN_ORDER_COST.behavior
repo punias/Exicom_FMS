@@ -1,0 +1,32 @@
+projection;
+strict ( 2 );
+draft;
+
+define behavior for ZR_TRN_ORDER_COST alias FreightOrderCost
+persistent table ztrn_order_cost
+draft table ztrn_order_costd
+lock dependent by _OrderHdr
+authorization dependent by _OrderHdr
+etag master last_changed_at
+{
+  // Field Control
+  field ( readonly ) frt_order_no, created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) cost_type, amount, currency;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Determinations
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateAmount on save { create; update; }
+  
+  // Associations
+  association _OrderHdr { }
+}
+

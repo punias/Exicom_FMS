@@ -1,0 +1,27 @@
+@EndUserText.label: 'Truck Type Master'
+@AbapCatalog.enhancementCategory: #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory: #TRANSPARENT
+@AbapCatalog.deliveryClass: #A
+@AbapCatalog.dataMaintenance: #RESTRICTED
+define table ztrn_truck_type {
+  key client            : abap.clnt not null;
+  key truck_type        : ztrn_truck_type_code not null;
+  truck_type_desc       : ztrn_truck_type_desc;
+  capacity_ton          : ztrn_capacity_ton;
+  capacity_cbm          : ztrn_capacity_cbm;
+  active                : abap_boolean;
+  created_by            : abap.char(12);
+  created_at            : timestampl;
+  changed_by            : abap.char(12);
+  changed_at            : timestampl;
+
+  @Semantics.systemDateTime.createdAt: true
+  created_at;
+  @Semantics.systemDateTime.lastChangedAt: true
+  changed_at;
+  @Semantics.user.createdBy: true
+  created_by;
+  @Semantics.user.lastChangedBy: true
+  changed_by;
+}
+

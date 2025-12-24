@@ -1,0 +1,99 @@
+
+{
+  "_version": "1.58.0",
+  "sap.app": {
+    "id": "com.fms.truckselection",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "tags": {
+      "keywords": [
+        "Freight",
+        "Transportation",
+        "Logistics"
+      ]
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.58.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.comp": {},
+        "sap.ui.table": {},
+        "sap.f": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "com.fms.truckselection.i18n.i18n"
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "com.fms.truckselection.view",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "clearControlAggregation": false
+      },
+      "routes": [
+        {
+          "name": "RouteTruckSelection",
+          "pattern": "",
+          "target": "targetTruckSelection"
+        }
+      ],
+      "targets": {
+        "targetTruckSelection": {
+          "viewType": "XML",
+          "viewName": "TruckSelection",
+          "viewLevel": 1
+        }
+      }
+    }
+  },
+  "sap.app/dataSources": {
+    "mainService": {
+      "uri": "/sap/opu/odata/sap/ZUI_FMS_SERVICE/",
+      "type": "OData",
+      "settings": {
+        "odataVersion": "2.0",
+        "localUri": "localService/metadata.xml"
+      }
+    }
+  }
+}

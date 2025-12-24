@@ -1,0 +1,50 @@
+{
+  "_version": "1.58.0",
+  "sap.app": {
+    "id": "com.fms.dashboard",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "FMS Dashboard",
+    "description": "Overview page for Freight Management System",
+    "tags": {
+      "keywords": [
+        "Dashboard",
+        "Overview",
+        "Freight"
+      ]
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.58.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.suite.ui.microchart": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      }
+    }
+  },
+  "sap.app/dataSources": {
+    "mainService": {
+      "uri": "/sap/opu/odata/sap/ZUI_FMS_SERVICE/",
+      "type": "OData",
+      "settings": {
+        "odataVersion": "4.0"
+      }
+    }
+  }
+}
+

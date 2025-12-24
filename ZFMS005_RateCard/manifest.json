@@ -1,0 +1,50 @@
+{
+  "_version": "1.58.0",
+  "sap.app": {
+    "id": "com.fms.ratecard",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "Rate Card Maintenance",
+    "description": "Master-detail app for rate card maintenance",
+    "tags": {
+      "keywords": [
+        "Rate Card",
+        "Master Data",
+        "Maintenance"
+      ]
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.58.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.comp": {},
+        "sap.f": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      }
+    }
+  },
+  "sap.app/dataSources": {
+    "mainService": {
+      "uri": "/sap/opu/odata/sap/ZUI_FMS_SERVICE/",
+      "type": "OData",
+      "settings": {
+        "odataVersion": "2.0"
+      }
+    }
+  }
+}
+

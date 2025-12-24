@@ -1,0 +1,34 @@
+projection;
+strict ( 2 );
+draft;
+
+define behavior for ZR_TRN_ORDER_ITM alias FreightOrderItem
+persistent table ztrn_order_itm
+draft table ztrn_order_itmd
+lock dependent by _OrderHdr
+authorization dependent by _OrderHdr
+etag master last_changed_at
+{
+  // Field Control
+  field ( readonly ) frt_order_no, created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) material, qty, unit;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Determinations
+  determination setItemNumber on save { create; }
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateMaterial on save { create; update; }
+  validation validateQuantity on save { create; update; }
+  
+  // Associations
+  association _OrderHdr { }
+}
+

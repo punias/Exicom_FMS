@@ -1,0 +1,108 @@
+* Data Element Definitions for FMS
+* These need to be created in ABAP Dictionary (SE11) before tables can be activated
+
+* Route related
+@EndUserText.label: 'Route ID'
+define type ztrn_route_id : abap.char(10);
+
+@EndUserText.label: 'Route Description'
+define type ztrn_route_desc : abap.char(100);
+
+@EndUserText.label: 'Location'
+define type ztrn_location : abap.char(20);
+
+@EndUserText.label: 'Location Description'
+define type ztrn_location_desc : abap.char(100);
+
+@EndUserText.label: 'Distance in KM'
+define type ztrn_distance_km : abap.curr(10,2);
+
+@EndUserText.label: 'Transit Days'
+define type ztrn_transit_days : abap.int1;
+
+@EndUserText.label: 'Route Type'
+define type ztrn_route_type : abap.char(1);
+
+* Transporter related
+@EndUserText.label: 'GST Number'
+define type ztrn_gst_no : abap.char(15);
+
+@EndUserText.label: 'PAN Number'
+define type ztrn_pan_no : abap.char(10);
+
+@EndUserText.label: 'Fleet Size'
+define type ztrn_fleet_size : abap.int4;
+
+@EndUserText.label: 'Rating'
+define type ztrn_rating : abap.dec(3,2);
+
+@EndUserText.label: 'Contact Person'
+define type ztrn_contact_person : abap.char(50);
+
+@EndUserText.label: 'Contact Phone'
+define type ztrn_contact_phone : abap.char(20);
+
+@EndUserText.label: 'Contact Email'
+define type ztrn_contact_email : abap.char(241);
+
+* Truck Type related
+@EndUserText.label: 'Truck Type Code'
+define type ztrn_truck_type_code : abap.char(10);
+
+@EndUserText.label: 'Truck Type Description'
+define type ztrn_truck_type_desc : abap.char(50);
+
+@EndUserText.label: 'Capacity in Tons'
+define type ztrn_capacity_ton : abap.curr(10,2);
+
+@EndUserText.label: 'Capacity in CBM'
+define type ztrn_capacity_cbm : abap.curr(10,2);
+
+* Rate related
+@EndUserText.label: 'Rate ID'
+define type ztrn_rate_id : abap.char(10);
+
+@EndUserText.label: 'Rate Status'
+define type ztrn_rate_status : abap.char(1);
+
+@EndUserText.label: 'Rate per KM'
+define type ztrn_rate_per_km : abap.curr(15,2);
+
+@EndUserText.label: 'Amount'
+define type ztrn_amount : abap.curr(15,2);
+
+* Order related
+@EndUserText.label: 'Freight Order Number'
+define type ztrn_frt_order_no : abap.char(10);
+
+@EndUserText.label: 'Order Status'
+define type ztrn_order_status : abap.char(1);
+
+@EndUserText.label: 'Item Number'
+define type ztrn_item_no : abap.numc(6);
+
+@EndUserText.label: 'Weight'
+define type ztrn_weight : abap.curr(15,3);
+
+@EndUserText.label: 'Weight Unit'
+define type ztrn_weight_unit : abap.unit(3);
+
+@EndUserText.label: 'Volume'
+define type ztrn_volume : abap.curr(15,3);
+
+@EndUserText.label: 'Volume Unit'
+define type ztrn_volume_unit : abap.unit(3);
+
+@EndUserText.label: 'Cost Type'
+define type ztrn_cost_type : abap.char(10);
+
+* Approval related
+@EndUserText.label: 'Approval Status'
+define type ztrn_approval_status : abap.char(1);
+
+@EndUserText.label: 'Comments'
+define type ztrn_comments : abap.char(255);
+
+@EndUserText.label: 'Log Entry Number'
+define type ztrn_log_entry_no : abap.numc(6);
+

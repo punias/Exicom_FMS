@@ -1,0 +1,90 @@
+projection;
+strict ( 2 );
+draft;
+
+define behavior definition ZR_TRN_ORDER_HDR alias FreightOrder
+for ztrn_order_hdr
+{
+  // Field Control
+  field ( readonly ) frt_order_no;
+  field ( readonly ) created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) order_date, route_id, truck_type;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Actions
+  action calculateRate result [1] $self;
+  action selectTransporter result [1] $self;
+  action submitForApproval result [1] $self;
+  action createFIDocument result [1] $self;
+  action approveOrder result [1] $self;
+  action rejectOrder result [1] $self;
+  
+  // Determinations
+  determination setOrderNumber on save { create; }
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateRoute on save { create; update; }
+  validation validateAmount on save { create; update; }
+  
+  // Associations
+  association _OrderItems { create; }
+  association _OrderCosts { create; }
+}
+
+define behavior definition ZR_TRN_ORDER_ITM alias FreightOrderItem
+for ztrn_order_itm
+{
+  // Field Control
+  field ( readonly ) frt_order_no, created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) material, qty, unit;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Determinations
+  determination setItemNumber on save { create; }
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateMaterial on save { create; update; }
+  validation validateQuantity on save { create; update; }
+  
+  // Associations
+  association _OrderHdr { }
+}
+
+define behavior definition ZR_TRN_ORDER_COST alias FreightOrderCost
+for ztrn_order_cost
+{
+  // Field Control
+  field ( readonly ) frt_order_no, created_by, created_at;
+  field ( readonly ) changed_by, changed_at;
+  field ( mandatory ) cost_type, amount, currency;
+  
+  // Standard Operations
+  create;
+  update;
+  delete;
+  
+  // Determinations
+  determination setCreatedBy on save { create; }
+  determination setChangedBy on save { update; }
+  
+  // Validations
+  validation validateAmount on save { create; update; }
+  
+  // Associations
+  association _OrderHdr { }
+}
+
